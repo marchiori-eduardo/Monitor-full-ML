@@ -1,0 +1,12 @@
+.env
+CLAUDE.md
+tokens.json
+data/
+.venv/
+venv/
+__pycache__/
+*.pyc
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+.pytest_cache/
