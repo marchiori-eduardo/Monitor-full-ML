@@ -1,0 +1,11 @@
+# Extração e carga
+requests>=2.32
+python-dotenv>=1.0
+psycopg[binary]>=3.2
+
+# Transformação (ELT)
+dbt-core>=1.9,<2
+dbt-postgres>=1.9,<2
+
+# Testes
+pytest>=8.0
