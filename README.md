@@ -72,7 +72,7 @@ flowchart LR
 ## Status
 
 - [x] Aplicação criada no Mercado Livre Developers
-- [ ] Autenticação OAuth com renovação automática de token
+- [x] Autenticação OAuth com renovação automática de token
 - [ ] Extração dos dados (itens, estoque Full, operações, pedidos)
 - [ ] Modelagem com dbt (staging e marts)
 - [ ] Agendamento e monitoramento das execuções
