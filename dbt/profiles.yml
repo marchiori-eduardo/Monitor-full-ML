@@ -1,0 +1,14 @@
+monitor_full:
+  target: dev  # ambiente padrão, dentro de outputs
+  outputs:
+    dev:
+      type: postgres
+      # variáveis preenchidas por src/transform.py a partir do DATABASE_URL
+      host: "{{ env_var('DBT_HOST') }}"
+      port: "{{ env_var('DBT_PORT') | int }}"
+      user: "{{ env_var('DBT_USER') }}"
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      dbname: "{{ env_var('DBT_DBNAME') }}"
+      schema: staging  # usado quando o modelo não define outro
+      threads: 2  # modelos em paralelo; o plano free tem poucas conexões
+      sslmode: require

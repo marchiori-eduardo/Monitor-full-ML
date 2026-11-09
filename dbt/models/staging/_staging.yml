@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: stg_items
+    description: Anúncios do Full, com os campos em colunas.
+    columns:
+      - name: item_id
+        data_tests: [not_null, unique]
+      - name: title
+        data_tests: [not_null]
+
+  - name: stg_item_inventories
+    description: Ligação entre anúncio (ou variação) e inventory_id.
+    columns:
+      - name: item_id
+        data_tests: [not_null]
+      - name: inventory_id
+        data_tests: [not_null]
+
+  - name: stg_stock_snapshots
+    description: Foto diária do estoque Full, com as quantidades em colunas.
+    columns:
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: inventory_id
+        data_tests: [not_null]
+      - name: total_quantity
+        data_tests: [not_null]
+      - name: available_quantity
+        data_tests: [not_null]
+      - name: not_available_quantity
+        data_tests: [not_null]
+
+  - name: stg_stock_unavailable
+    description: Estoque indisponível por motivo, em cada foto diária.
+    columns:
+      - name: inventory_id
+        data_tests: [not_null]
+      - name: reason
+        data_tests: [not_null]
+      - name: quantity
+        data_tests: [not_null]
+
+  - name: stg_stock_operations
+    description: Movimentações de estoque do Full.
+    columns:
+      - name: operation_id
+        data_tests: [not_null, unique]
+      - name: inventory_id
+        data_tests: [not_null]
+      - name: created_at
+        data_tests: [not_null]
+      - name: operation_type
+        data_tests: [not_null]
+
+  - name: stg_order_items
+    description: Linhas dos pedidos (um produto por linha).
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: created_at
+        data_tests: [not_null]
+      - name: order_status
+        data_tests: [not_null]
+      - name: item_id
+        data_tests: [not_null]
+      - name: quantity
+        data_tests: [not_null]
+      - name: unit_price
+        data_tests: [not_null]

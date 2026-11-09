@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: dim_inventories
+    description: Um inventário por linha, com título e preço do anúncio.
+    columns:
+      - name: inventory_id
+        data_tests: [not_null, unique]
+
+  - name: fct_stock_daily
+    description: Estoque de cada inventário, dia a dia.
+    columns:
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: inventory_id
+        data_tests: [not_null]
+
+  - name: fct_sales_daily
+    description: Unidades e faturamento por dia, anúncio e variação.
+    columns:
+      - name: sale_date
+        data_tests: [not_null]
+      - name: item_id
+        data_tests: [not_null]
+      - name: units_sold
+        data_tests: [not_null]
+
+  - name: mart_stock_coverage
+    description: Dias de cobertura e status de cada inventário na foto mais recente.
+    columns:
+      - name: inventory_id
+        data_tests: [not_null, unique]
+      - name: coverage_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ruptura, sem_venda, critico, atencao, ok, excesso]
+
+  - name: mart_abc_curve
+    description: Classificação ABC dos anúncios por faturamento.
+    columns:
+      - name: item_id
+        data_tests: [not_null, unique]
+      - name: abc_class
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [A, B, C]
+
+  - name: mart_stale_stock
+    description: Inventários com estoque disponível e sem venda há muitos dias.
+    columns:
+      - name: inventory_id
+        data_tests: [not_null, unique]
+
+  - name: mart_unavailable_stock
+    description: Estoque indisponível por motivo na foto mais recente.
+    columns:
+      - name: inventory_id
+        data_tests: [not_null]
+      - name: reason
+        data_tests: [not_null]
+
+  - name: mart_stockouts
+    description: Períodos em que cada inventário ficou zerado.
+    columns:
+      - name: inventory_id
+        data_tests: [not_null]
+      - name: days_out
+        data_tests: [not_null]

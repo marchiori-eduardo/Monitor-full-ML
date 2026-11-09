@@ -1,0 +1,15 @@
+version: 2
+
+# tabelas preenchidas pelo load.py; o dbt só lê
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: items
+        description: Anúncios do Full (última versão de cada um).
+      - name: stock_snapshots
+        description: Foto diária do estoque Full por inventário.
+      - name: stock_operations
+        description: Movimentações de estoque (entradas, vendas, retiradas).
+      - name: orders
+        description: Pedidos, já sem dados pessoais do comprador.

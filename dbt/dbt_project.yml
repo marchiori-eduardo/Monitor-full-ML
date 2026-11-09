@@ -1,0 +1,27 @@
+name: monitor_full
+version: "1.0.0"
+profile: monitor_full  # conexão definida no profiles.yml
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+# regras de negócio; os modelos leem com {{ var('nome') }}
+vars:
+  dias_media_vendas: 30        # janela da média diária de vendas
+  dias_cobertura_critico: 7    # abaixo disso: crítico
+  dias_cobertura_atencao: 15   # abaixo disso: atenção
+  dias_cobertura_excesso: 90   # acima disso: excesso
+  dias_estoque_parado: 30      # sem venda há mais que isso: parado
+  dias_curva_abc: 90           # janela de faturamento da curva ABC
+  limite_classe_a: 0.80        # classe A: itens que somam até 80% do faturamento
+  limite_classe_b: 0.95        # classe B: até 95%; o resto é C
+
+models:
+  monitor_full:
+    staging:
+      +schema: staging
+      +materialized: view  # guarda só a consulta, sem ocupar espaço
+    marts:
+      +schema: marts
+      +materialized: table  # guarda o resultado, para o dashboard ler rápido
