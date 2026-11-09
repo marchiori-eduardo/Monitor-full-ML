@@ -1,0 +1,29 @@
+{
+  "MOCK00001": {
+    "inventory_id": "MOCK00001",
+    "total": 30,
+    "available_quantity": 25,
+    "not_available_quantity": 5,
+    "not_available_detail": [
+      { "status": "damaged", "quantity": 3 },
+      { "status": "withdrawal", "quantity": 2 }
+    ],
+    "external_references": [{ "type": "item", "id": "MLBMOCK0001", "variation_id": null }]
+  },
+  "MOCK00002": {
+    "inventory_id": "MOCK00002",
+    "total": 12,
+    "available_quantity": 12,
+    "not_available_quantity": 0,
+    "not_available_detail": [],
+    "external_references": [{ "type": "item", "id": "MLBMOCK0002", "variation_id": 1001 }]
+  },
+  "MOCK00003": {
+    "inventory_id": "MOCK00003",
+    "total": 0,
+    "available_quantity": 0,
+    "not_available_quantity": 0,
+    "not_available_detail": [],
+    "external_references": [{ "type": "item", "id": "MLBMOCK0002", "variation_id": 1002 }]
+  }
+}

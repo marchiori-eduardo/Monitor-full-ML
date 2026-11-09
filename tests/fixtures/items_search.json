@@ -1,0 +1,6 @@
+{
+  "seller_id": "999000111",
+  "results": ["MLBMOCK0001", "MLBMOCK0002"],
+  "scroll_id": "scroll-mock",
+  "paging": { "limit": 100, "total": 2 }
+}

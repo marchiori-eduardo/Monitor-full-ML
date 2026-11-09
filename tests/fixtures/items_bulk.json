@@ -1,0 +1,41 @@
+[
+  {
+    "id": "MLBMOCK0001",
+    "status_code": 200,
+    "body": {
+      "id": "MLBMOCK0001",
+      "title": "Garrafa Térmica 1L (mock)",
+      "status": "active",
+      "price": 89.9,
+      "currency_id": "BRL",
+      "category_id": "MLB1234",
+      "seller_id": 999000111,
+      "inventory_id": "MOCK00001",
+      "available_quantity": 25,
+      "sold_quantity": 140,
+      "seller_custom_field": "SKU-GARRAFA",
+      "variations": []
+    }
+  },
+  {
+    "id": "MLBMOCK0002",
+    "status_code": 200,
+    "body": {
+      "id": "MLBMOCK0002",
+      "title": "Camiseta Básica (mock)",
+      "status": "active",
+      "price": 49.9,
+      "currency_id": "BRL",
+      "category_id": "MLB31447",
+      "seller_id": 999000111,
+      "inventory_id": null,
+      "available_quantity": 12,
+      "sold_quantity": 60,
+      "seller_custom_field": null,
+      "variations": [
+        { "id": 1001, "inventory_id": "MOCK00002", "available_quantity": 12 },
+        { "id": 1002, "inventory_id": "MOCK00003", "available_quantity": 0 }
+      ]
+    }
+  }
+]

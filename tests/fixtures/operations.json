@@ -1,0 +1,35 @@
+{
+  "paging": { "total": 3, "scroll": null },
+  "results": [
+    {
+      "id": 900000001,
+      "seller_id": 999000111,
+      "inventory_id": "MOCK00001",
+      "date_created": "2026-11-01T14:10:00Z",
+      "type": "INBOUND_RECEPTION",
+      "detail": { "available_quantity": 30, "not_available_detail": [] },
+      "result": { "total": 30, "available_quantity": 30, "not_available_quantity": 0, "not_available_detail": [] },
+      "external_references": [{ "type": "inbound_id", "value": "0001" }]
+    },
+    {
+      "id": 900000002,
+      "seller_id": 999000111,
+      "inventory_id": "MOCK00001",
+      "date_created": "2026-11-02T18:02:33Z",
+      "type": "SALE_CONFIRMATION",
+      "detail": { "available_quantity": -2, "not_available_detail": [] },
+      "result": { "total": 28, "available_quantity": 28, "not_available_quantity": 0, "not_available_detail": [] },
+      "external_references": [{ "type": "shipment_id", "value": "700000001" }]
+    },
+    {
+      "id": 900000003,
+      "seller_id": 999000111,
+      "inventory_id": "MOCK00002",
+      "date_created": "2026-11-03T09:30:00Z",
+      "type": "SALE_CONFIRMATION",
+      "detail": { "available_quantity": -1, "not_available_detail": [] },
+      "result": { "total": 12, "available_quantity": 12, "not_available_quantity": 0, "not_available_detail": [] },
+      "external_references": [{ "type": "shipment_id", "value": "700000002" }]
+    }
+  ]
+}

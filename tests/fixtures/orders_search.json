@@ -1,0 +1,82 @@
+{
+  "query": "",
+  "display": "complete",
+  "paging": { "total": 2, "offset": 0, "limit": 50 },
+  "results": [
+    {
+      "id": 2000000000000001,
+      "date_created": "2026-11-02T15:01:30.000-03:00",
+      "date_closed": "2026-11-02T15:01:33.000-03:00",
+      "last_updated": "2026-11-02T15:03:32.000-03:00",
+      "pack_id": null,
+      "total_amount": 179.8,
+      "paid_amount": 179.8,
+      "currency_id": "BRL",
+      "status": "paid",
+      "tags": ["paid"],
+      "shipping": { "id": 700000001 },
+      "seller": { "id": 999000111 },
+      "buyer": {
+        "id": 123456789,
+        "nickname": "COMPRADOR_FICTICIO",
+        "first_name": "Pessoa",
+        "last_name": "Ficticia",
+        "email": "pessoa.ficticia@example.com",
+        "billing_info": { "doc_type": "CPF", "doc_number": "00000000000" }
+      },
+      "order_items": [
+        {
+          "item": {
+            "id": "MLBMOCK0001",
+            "title": "Garrafa Térmica 1L (mock)",
+            "category_id": "MLB1234",
+            "variation_id": null,
+            "seller_sku": "SKU-GARRAFA"
+          },
+          "quantity": 2,
+          "unit_price": 89.9,
+          "full_unit_price": 89.9,
+          "sale_fee": 10.79,
+          "currency_id": "BRL"
+        }
+      ]
+    },
+    {
+      "id": 2000000000000002,
+      "date_created": "2026-11-03T06:29:00.000-03:00",
+      "date_closed": "2026-11-03T06:29:04.000-03:00",
+      "last_updated": "2026-11-03T06:31:00.000-03:00",
+      "pack_id": 2000000000000099,
+      "total_amount": 49.9,
+      "paid_amount": 49.9,
+      "currency_id": "BRL",
+      "status": "paid",
+      "tags": ["paid", "pack_order"],
+      "shipping": { "id": 700000002 },
+      "seller": { "id": 999000111 },
+      "buyer": {
+        "id": 987654321,
+        "nickname": "OUTRO_COMPRADOR_FICTICIO",
+        "first_name": "Outra",
+        "last_name": "Pessoa",
+        "email": "outra.pessoa@example.com"
+      },
+      "order_items": [
+        {
+          "item": {
+            "id": "MLBMOCK0002",
+            "title": "Camiseta Básica (mock)",
+            "category_id": "MLB31447",
+            "variation_id": 1001,
+            "seller_sku": null
+          },
+          "quantity": 1,
+          "unit_price": 49.9,
+          "full_unit_price": 49.9,
+          "sale_fee": 5.99,
+          "currency_id": "BRL"
+        }
+      ]
+    }
+  ]
+}
