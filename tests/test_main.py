@@ -1,0 +1,42 @@
+from datetime import datetime, timezone
+
+import pytest
+
+from src import main
+
+AGORA = datetime(2026, 11, 9, 11, 30, tzinfo=timezone.utc)
+DADOS = {"items": [{"id": "MLB1"}], "stock": [], "operations": [], "orders": []}
+
+
+@pytest.fixture
+def registros(monkeypatch):
+    """Troca banco, API e dbt por versões falsas e guarda o que foi registrado."""
+    fins: list[tuple] = []
+    monkeypatch.setattr(main.runs, "registrar_inicio", lambda agora, origem: 42)
+    monkeypatch.setattr(main.runs, "registrar_fim", lambda *args: fins.append(args))
+    monkeypatch.setattr(main.extract, "extrair_tudo", lambda get_api, agora: DADOS)
+    monkeypatch.setattr(main.load, "salvar_backup", lambda dados, agora, pasta: pasta)
+    monkeypatch.setattr(main.load, "carregar_raw", lambda dados, agora: None)
+    monkeypatch.setattr(main.transform, "rodar_dbt", lambda *args: None)
+    return fins
+
+
+def test_execucao_com_sucesso_registra_as_contagens(registros):
+    main.rodar_pipeline("mock", AGORA)
+
+    assert registros == [(42, "success", {"items": 1, "stock": 0, "operations": 0, "orders": 0})]
+
+
+def test_falha_e_registrada_e_o_erro_e_relancado(registros, monkeypatch):
+    def carga_quebrada(dados, agora):
+        raise RuntimeError("banco fora do ar")
+
+    monkeypatch.setattr(main.load, "carregar_raw", carga_quebrada)
+
+    with pytest.raises(RuntimeError):
+        main.rodar_pipeline("mock", AGORA)
+
+    run_id, status, linhas, erro = registros[0]
+    assert (run_id, status) == (42, "failed")
+    assert linhas["items"] == 1  # a extração já tinha terminado
+    assert erro == "RuntimeError: banco fora do ar"

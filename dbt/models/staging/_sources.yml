@@ -13,3 +13,9 @@ sources:
         description: Movimentações de estoque (entradas, vendas, retiradas).
       - name: orders
         description: Pedidos, já sem dados pessoais do comprador.
+
+  - name: ops
+    schema: ops
+    tables:
+      - name: etl_runs
+        description: Uma linha por execução do pipeline, gravada pelo runs.py.

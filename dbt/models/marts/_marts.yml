@@ -63,6 +63,18 @@ models:
       - name: reason
         data_tests: [not_null]
 
+  - name: mart_pipeline_health
+    description: Histórico das execuções do pipeline (status, duração, linhas).
+    columns:
+      - name: run_id
+        data_tests: [not_null, unique]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [running, success, failed]
+
   - name: mart_stockouts
     description: Períodos em que cada inventário ficou zerado.
     columns:

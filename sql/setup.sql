@@ -50,6 +50,9 @@ CREATE TABLE IF NOT EXISTS ops.etl_runs (
     error          text
 );
 
+-- Separa as execuções de teste (mock) das reais (api).
+ALTER TABLE ops.etl_runs ADD COLUMN IF NOT EXISTS source text;
+
 -- RLS sem políticas bloqueia o acesso pelas chaves públicas da API do Supabase.
 -- O script conecta como dono das tabelas, que não é afetado.
 ALTER TABLE raw.items            ENABLE ROW LEVEL SECURITY;
