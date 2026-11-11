@@ -18,6 +18,8 @@ def registros(monkeypatch):
     monkeypatch.setattr(main.load, "salvar_backup", lambda dados, agora, pasta: pasta)
     monkeypatch.setattr(main.load, "carregar_raw", lambda dados, agora: None)
     monkeypatch.setattr(main.transform, "rodar_dbt", lambda *args: None)
+    monkeypatch.setattr(main.notify, "enviar_resumo_diario", lambda origem: None)
+    monkeypatch.setattr(main.notify, "enviar_falha", lambda run_id, erro: None)
     return fins
 
 
@@ -40,3 +42,28 @@ def test_falha_e_registrada_e_o_erro_e_relancado(registros, monkeypatch):
     assert (run_id, status) == (42, "failed")
     assert linhas["items"] == 1  # a extração já tinha terminado
     assert erro == "RuntimeError: banco fora do ar"
+
+
+def test_erro_no_aviso_do_telegram_nao_esconde_a_falha_original(registros, monkeypatch):
+    def carga_quebrada(dados, agora):
+        raise RuntimeError("banco fora do ar")
+
+    def telegram_quebrado(run_id, erro):
+        raise ValueError("telegram fora do ar")
+
+    monkeypatch.setattr(main.load, "carregar_raw", carga_quebrada)
+    monkeypatch.setattr(main.notify, "enviar_falha", telegram_quebrado)
+
+    with pytest.raises(RuntimeError, match="banco fora do ar"):
+        main.rodar_pipeline("mock", AGORA)
+
+
+def test_sem_alerta_nao_chama_o_telegram(registros, monkeypatch):
+    def nao_deveria_enviar(origem):
+        raise AssertionError("enviou mensagem com alertar=False")
+
+    monkeypatch.setattr(main.notify, "enviar_resumo_diario", nao_deveria_enviar)
+
+    main.rodar_pipeline("mock", AGORA, alertar=False)
+
+    assert registros[0][1] == "success"
