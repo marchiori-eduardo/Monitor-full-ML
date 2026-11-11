@@ -1,11 +1,13 @@
+# Versões exatas: o agendamento instala sempre o mesmo que foi testado aqui.
+
 # Extração e carga
-requests>=2.32
-python-dotenv>=1.0
-psycopg[binary]>=3.2
+requests==2.34.2
+python-dotenv==1.2.4
+psycopg[binary]==3.3.7
 
 # Transformação (ELT)
-dbt-core>=1.9,<2
-dbt-postgres>=1.9,<2
+dbt-core==1.12.6
+dbt-postgres==1.11.0
 
 # Testes
-pytest>=8.0
+pytest==9.2.0

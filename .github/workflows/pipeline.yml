@@ -1,0 +1,59 @@
+name: Pipeline diário
+
+on:
+  schedule:
+    # cron em UTC: 10:40 UTC = 07:40 em Brasília (o GitHub pode atrasar alguns minutos)
+    - cron: "40 10 * * *"
+  workflow_dispatch:  # botão "Run workflow" na aba Actions, para rodar à mão
+
+# o workflow só precisa ler o código do repositório
+permissions:
+  contents: read
+
+# se uma execução ainda estiver rodando, a próxima espera em vez de rodar junto
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # actions travadas pelo hash do commit, que não pode ser alterado depois
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405  # v6.2.0
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Instala dependências
+        run: pip install -r requirements.txt
+
+      - name: Testes do código
+        run: python -m pytest -q
+
+      - name: Roda o pipeline
+        run: python -m src.main --source api
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          ML_REDIRECT_URI: ${{ secrets.ML_REDIRECT_URI }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID_OWNER: ${{ secrets.TELEGRAM_CHAT_ID_OWNER }}
+          TELEGRAM_CHAT_ID_DEV: ${{ secrets.TELEGRAM_CHAT_ID_DEV }}
+          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+
+      # a máquina é descartada no fim; o backup da bronze fica guardado como artefato
+      - name: Guarda o backup da bronze
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6.0.0
+        with:
+          name: bronze-${{ github.run_id }}
+          path: data/bronze/
+          retention-days: 90
+          if-no-files-found: ignore
