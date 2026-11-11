@@ -1,18 +1,20 @@
-"""Cuida dos tokens do Mercado Livre: pede, renova, salva e lê do tokens.json.
+"""Cuida dos tokens do Mercado Livre: pede, renova, salva e lê de ops.ml_tokens.
 
 Há dois tokens:
 - access_token: vai em toda chamada à API e dura cerca de 6h.
 - refresh_token: serve só para gerar um novo par de tokens quando o access expira.
 """
 
-import json
 import logging
 import os
 import time
-from pathlib import Path
+from datetime import datetime, timezone
 
+import psycopg
 import requests
 from dotenv import load_dotenv
+
+from src.load import obter_database_url
 
 # Logger com o nome deste módulo, para o log mostrar de onde veio cada mensagem.
 logger = logging.getLogger(__name__)
@@ -20,11 +22,23 @@ logger = logging.getLogger(__name__)
 # Constantes ficam em MAIÚSCULAS, por convenção do Python.
 API_URL = "https://api.mercadolibre.com"
 TOKEN_URL = f"{API_URL}/oauth/token"
-TOKENS_PATH = Path("tokens.json")  # Relativo à pasta de onde o script é executado.
 TIMEOUT_SEGUNDOS = 30  # Sem timeout, uma requisição pode ficar esperando para sempre.
 # Renova um pouco antes de expirar, para o token não vencer no meio da execução.
 MARGEM_EXPIRACAO_SEGUNDOS = 300
 VARIAVEIS_OBRIGATORIAS = ("ML_CLIENT_ID", "ML_CLIENT_SECRET", "ML_REDIRECT_URI")
+
+# A tabela tem uma linha só (id = 1): o upsert cria na primeira vez e depois substitui.
+SQL_SALVAR_TOKENS = """
+    INSERT INTO ops.ml_tokens (id, access_token, refresh_token, expires_at, updated_at)
+    VALUES (1, %s, %s, %s, now())
+    ON CONFLICT (id) DO UPDATE SET
+        access_token = EXCLUDED.access_token,
+        refresh_token = EXCLUDED.refresh_token,
+        expires_at = EXCLUDED.expires_at,
+        updated_at = EXCLUDED.updated_at
+"""
+
+SQL_CARREGAR_TOKENS = "SELECT access_token, refresh_token, expires_at FROM ops.ml_tokens WHERE id = 1"
 
 
 def carregar_config() -> dict[str, str]:
@@ -93,15 +107,24 @@ def renovar_token(refresh_token: str, config: dict[str, str]) -> dict:
 
 
 def salvar_tokens(tokens: dict) -> None:
-    # with fecha o arquivo sozinho ao terminar o bloco, mesmo se ocorrer um erro.
-    # "w" abre para escrita e substitui o conteúdo anterior.
-    with open(TOKENS_PATH, "w", encoding="utf-8") as arquivo:
-        json.dump(tokens, arquivo, indent=2)  # indent=2 deixa o JSON legível.
+    """Grava os tokens na linha única de ops.ml_tokens, substituindo os anteriores."""
+    # O horário de expiração vira timestamptz, o tipo da coluna no banco.
+    expira = datetime.fromtimestamp(tokens["expira_em"], tz=timezone.utc)
+    with psycopg.connect(obter_database_url()) as conexao:
+        conexao.execute(SQL_SALVAR_TOKENS, (tokens["access_token"], tokens["refresh_token"], expira))
 
 
 def carregar_tokens() -> dict:
-    with open(TOKENS_PATH, encoding="utf-8") as arquivo:
-        return json.load(arquivo)
+    with psycopg.connect(obter_database_url()) as conexao:
+        linha = conexao.execute(SQL_CARREGAR_TOKENS).fetchone()
+    if linha is None:  # fetchone devolve None quando a consulta não acha nada.
+        raise ValueError("Nenhum token no banco. Rode: python -m src.auth_inicial")
+    access_token, refresh_token, expira = linha
+    return {
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "expira_em": int(expira.timestamp()),
+    }
 
 
 def token_expirado(tokens: dict) -> bool:

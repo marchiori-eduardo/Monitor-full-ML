@@ -1,5 +1,6 @@
 import json
 import time
+from datetime import datetime, timezone
 
 import pytest
 import requests
@@ -22,11 +23,70 @@ def criar_resposta(status: int, corpo: dict) -> requests.Response:
 
 
 @pytest.fixture
-def arquivo_tokens(tmp_path, monkeypatch):
-    """Redireciona o tokens.json para uma pasta temporária."""
-    caminho = tmp_path / "tokens.json"
-    monkeypatch.setattr(auth, "TOKENS_PATH", caminho)
-    return caminho
+def banco_tokens(monkeypatch):
+    """Troca a tabela ops.ml_tokens por um dict em memória."""
+    guardado: dict = {}
+
+    def salvar_falso(tokens):
+        guardado.clear()
+        guardado.update(tokens)
+
+    monkeypatch.setattr(auth, "salvar_tokens", salvar_falso)
+    monkeypatch.setattr(auth, "carregar_tokens", lambda: dict(guardado))
+    return guardado
+
+
+class ConexaoFalsa:
+    """Imita a conexão do psycopg: guarda o que foi executado e devolve uma linha fixa."""
+
+    def __init__(self, linha=None):
+        self.linha = linha
+        self.executados: list[tuple] = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *erro):
+        return False
+
+    def execute(self, sql, parametros=None):
+        self.executados.append((sql, parametros))
+        return self
+
+    def fetchone(self):
+        return self.linha
+
+
+@pytest.fixture
+def conexao_falsa(monkeypatch):
+    conexao = ConexaoFalsa()
+    monkeypatch.setattr(auth, "obter_database_url", lambda: "url-falsa")
+    monkeypatch.setattr(auth.psycopg, "connect", lambda url: conexao)
+    return conexao
+
+
+def test_salvar_tokens_faz_upsert_com_a_expiracao_em_utc(conexao_falsa):
+    auth.salvar_tokens({"access_token": "a", "refresh_token": "r", "expira_em": 1_800_000_000})
+
+    sql, (access, refresh, expira) = conexao_falsa.executados[0]
+    assert "ON CONFLICT" in sql
+    assert (access, refresh) == ("a", "r")
+    assert expira == datetime(2027, 1, 15, 8, 0, tzinfo=timezone.utc)
+
+
+def test_carregar_tokens_devolve_a_expiracao_em_segundos(conexao_falsa):
+    conexao_falsa.linha = ("a", "r", datetime(2027, 1, 15, 8, 0, tzinfo=timezone.utc))
+
+    assert auth.carregar_tokens() == {
+        "access_token": "a",
+        "refresh_token": "r",
+        "expira_em": 1_800_000_000,
+    }
+
+
+def test_banco_sem_tokens_orienta_a_rodar_a_autorizacao(conexao_falsa):
+    with pytest.raises(ValueError, match="auth_inicial"):
+        auth.carregar_tokens()
 
 
 @pytest.fixture
@@ -133,13 +193,13 @@ def test_erro_http_e_propagado(monkeypatch):
         auth.renovar_token("antigo", CONFIG)
 
 
-def test_token_valido_nao_renova(arquivo_tokens, api_falsa):
+def test_token_valido_nao_renova(banco_tokens, api_falsa):
     auth.salvar_tokens({"access_token": "atual", "expira_em": int(time.time()) + 3600})
     assert auth.obter_access_token() == "atual"
     assert api_falsa == []
 
 
-def test_token_expirado_renova_e_salva_novo_refresh(arquivo_tokens, api_falsa, monkeypatch):
+def test_token_expirado_renova_e_salva_novo_refresh(banco_tokens, api_falsa, monkeypatch):
     monkeypatch.setattr(auth, "carregar_config", lambda: CONFIG)
     auth.salvar_tokens(
         {"access_token": "velho", "refresh_token": "velho-refresh", "expira_em": 0}

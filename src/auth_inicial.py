@@ -1,4 +1,4 @@
-"""Autorização inicial: roda uma vez por conta, para gerar o primeiro tokens.json.
+"""Autorização inicial: roda uma vez por conta, para gravar os primeiros tokens no banco.
 
 Fluxo: o script monta uma URL -> você autoriza no navegador -> o Mercado Livre
 redireciona com um code na URL -> o script troca esse code pelos tokens.
@@ -11,7 +11,6 @@ import secrets
 from urllib.parse import urlencode
 
 from src.auth import (
-    TOKENS_PATH,
     buscar_usuario,
     carregar_config,
     salvar_tokens,
@@ -70,7 +69,7 @@ def main() -> None:
 
     tokens = trocar_code_por_tokens(code, code_verifier, config)
     salvar_tokens(tokens)
-    logger.info("Tokens salvos em %s", TOKENS_PATH)
+    logger.info("Tokens salvos em ops.ml_tokens")
 
     # Confirma que o token funciona com uma chamada real à API.
     usuario = buscar_usuario(tokens["access_token"])
