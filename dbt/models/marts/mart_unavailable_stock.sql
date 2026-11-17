@@ -13,6 +13,7 @@ select
     inventarios.item_id,
     inventarios.variation_id,
     inventarios.title,
+    inventarios.product_name,
     indisponivel.reason,
     indisponivel.quantity,
     indisponivel.quantity * inventarios.price as stock_value

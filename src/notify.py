@@ -38,20 +38,20 @@ SQL_DATA ="SELECT max(snapshot_date) AS data FROM marts.fct_stock_daily"
 
 # Os mais vendidos primeiro: são os que mais perdem venda sem estoque.
 SQL_COBERTURA = """
-    SELECT title, available_quantity, avg_daily_sales, coverage_days
+    SELECT product_name AS title, available_quantity, avg_daily_sales, coverage_days
     FROM marts.mart_stock_coverage
     WHERE coverage_status = %s
     ORDER BY avg_daily_sales DESC
 """
 
 SQL_PARADO = """
-    SELECT title, available_quantity, days_without_sale, stock_value
+    SELECT product_name AS title, available_quantity, days_without_sale, stock_value
     FROM marts.mart_stale_stock
     ORDER BY stock_value DESC NULLS LAST
 """
 
 SQL_INDISPONIVEL = """
-    SELECT title, reason, quantity
+    SELECT product_name AS title, reason, quantity
     FROM marts.mart_unavailable_stock
     ORDER BY quantity DESC
 """

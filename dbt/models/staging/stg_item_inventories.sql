@@ -10,6 +10,7 @@ sem_variacao as (
     select
         item_id,
         null::bigint as variation_id,
+        null::text as variation_name,
         payload ->> 'inventory_id' as inventory_id
     from fonte
     where payload ->> 'inventory_id' is not null
@@ -20,6 +21,13 @@ com_variacao as (
     select
         fonte.item_id,
         (variacao ->> 'id')::bigint as variation_id,
+        -- junta os atributos que diferenciam a variação (cor, tamanho...): "Azul / M"
+        (
+            select string_agg(atributo ->> 'value_name', ' / ')
+            from jsonb_array_elements(
+                coalesce(nullif(variacao -> 'attribute_combinations', 'null'::jsonb), '[]'::jsonb)
+            ) as atributo
+        ) as variation_name,
         variacao ->> 'inventory_id' as inventory_id
     from fonte
     -- jsonb_array_elements abre a lista em uma linha por elemento;

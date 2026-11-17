@@ -49,6 +49,7 @@ select
     inventarios.item_id,
     inventarios.variation_id,
     inventarios.title,
+    inventarios.product_name,
     parados.available_quantity,
     parados.last_sale_date,
     parados.days_without_sale,

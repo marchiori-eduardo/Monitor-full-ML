@@ -15,7 +15,10 @@ select distinct on (ligacoes.inventory_id)
     ligacoes.inventory_id,
     ligacoes.item_id,
     ligacoes.variation_id,
+    ligacoes.variation_name,
     itens.title,
+    -- nome para exibir: variações do mesmo anúncio têm o mesmo título
+    itens.title || coalesce(' - ' || ligacoes.variation_name, '') as product_name,
     itens.price,
     itens.seller_sku,
     count(*) over (partition by ligacoes.inventory_id) as listings_count

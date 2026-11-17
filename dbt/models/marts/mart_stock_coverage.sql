@@ -48,6 +48,7 @@ select
     inventarios.item_id,
     inventarios.variation_id,
     inventarios.title,
+    inventarios.product_name,
     cobertura.available_quantity,
     cobertura.units_sold_window,
     round(cobertura.avg_daily_sales, 2) as avg_daily_sales,

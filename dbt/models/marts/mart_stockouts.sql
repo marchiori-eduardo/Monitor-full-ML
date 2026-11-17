@@ -34,6 +34,7 @@ select
     inventarios.item_id,
     inventarios.variation_id,
     inventarios.title,
+    inventarios.product_name,
     periodos.started_on,
     periodos.last_day_out,
     periodos.days_out,

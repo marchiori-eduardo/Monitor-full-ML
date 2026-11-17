@@ -6,6 +6,8 @@ models:
     columns:
       - name: inventory_id
         data_tests: [not_null, unique]
+      - name: product_name
+        data_tests: [not_null]
 
   - name: fct_stock_daily
     description: Estoque de cada inventário, dia a dia.
