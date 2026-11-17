@@ -30,9 +30,10 @@ periodos as (
 
 select
     periodos.inventory_id,
-    cobertura.item_id,
-    cobertura.variation_id,
-    cobertura.title,
+    -- os dados do produto vêm da dimensão: a cobertura só tem quem está na foto de hoje
+    inventarios.item_id,
+    inventarios.variation_id,
+    inventarios.title,
     periodos.started_on,
     periodos.last_day_out,
     periodos.days_out,

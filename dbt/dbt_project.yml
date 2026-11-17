@@ -25,3 +25,6 @@ models:
     marts:
       +schema: marts
       +materialized: table  # guarda o resultado, para o dashboard ler rápido
+      # a tabela é recriada a cada execução e perde as permissões; o dbt reaplica esta
+      +grants:
+        select: ["dashboard_leitura"]
