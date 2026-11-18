@@ -38,6 +38,8 @@ select
     estoque.available_value,
     vendas.revenue_30d,
     vendas.revenue_prev_30d,
+    -- variação contra os 30 dias anteriores (0.10 = +10%)
+    round(vendas.revenue_30d / nullif(vendas.revenue_prev_30d, 0) - 1, 4) as revenue_change,
     vendas.units_30d,
     (select count(*) from marts.mart_stock_coverage where coverage_status = 'ruptura') as stockout_items,
     (select count(*) from marts.mart_stock_coverage where coverage_status = 'critico') as critical_items,
@@ -52,7 +54,18 @@ cross join vendas
 
 
 -- name: Cobertura de estoque
-select * from marts.mart_stock_coverage
+-- status_order põe o mais urgente no topo; sem venda fica por último
+select
+    *,
+    case coverage_status
+        when 'ruptura' then 1
+        when 'critico' then 2
+        when 'atencao' then 3
+        when 'ok' then 4
+        when 'excesso' then 5
+        else 6
+    end as status_order
+from marts.mart_stock_coverage
 
 
 -- name: Vendas diárias
