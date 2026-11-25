@@ -7,6 +7,7 @@ Uso: python -m src.notify            (só mostra a mensagem, sem enviar)
 import argparse
 import logging
 import os
+import time
 from datetime import date
 from typing import Any
 
@@ -21,6 +22,8 @@ logger = logging.getLogger(__name__)
 
 TELEGRAM_URL = "https://api.telegram.org/bot{token}/sendMessage"
 TIMEOUT_SEGUNDOS = 30
+TENTATIVAS = 3
+PAUSA_SEGUNDOS = 5  # cresce a cada tentativa: 5 s, depois 10 s
 MAXIMO_POR_BLOCO = 5
 
 # Motivos de indisponibilidade vêm em inglês da API; os que faltarem saem como vieram.
@@ -139,22 +142,34 @@ def enviar_mensagem(chat_id: str, texto: str) -> None:
     if not token or not chat_id:
         raise ValueError("Preencha TELEGRAM_BOT_TOKEN e os chat_ids no .env.")
 
-    try:
-        resposta = requests.post(
-            TELEGRAM_URL.format(token=token),
-            json={"chat_id": chat_id, "text": texto},
-            timeout=TIMEOUT_SEGUNDOS,
-        )
-        status = resposta.status_code
-        detalhe = resposta.text[:200]
-    except requests.RequestException as erro:
-        # O erro do requests traz a URL, que contém o token: por isso a mensagem
-        # é refeita só com o tipo do erro, e "from None" descarta o original.
-        raise RuntimeError(f"Falha ao chamar o Telegram: {type(erro).__name__}") from None
+    for tentativa in range(1, TENTATIVAS + 1):
+        try:
+            resposta = requests.post(
+                TELEGRAM_URL.format(token=token),
+                json={"chat_id": chat_id, "text": texto},
+                timeout=TIMEOUT_SEGUNDOS,
+            )
+        except (requests.Timeout, requests.ConnectionError) as erro:
+            # O erro do requests traz a URL, que contém o token: por isso
+            # só o tipo do erro é guardado.
+            motivo = type(erro).__name__
+        except requests.RequestException as erro:
+            raise RuntimeError(f"Falha ao chamar o Telegram: {type(erro).__name__}") from None
+        else:
+            if resposta.status_code == 200:
+                logger.info("Mensagem enviada ao Telegram")
+                return
+            # 429 e 5xx são passageiros; outro status (400, 401...) não melhora repetindo
+            if resposta.status_code != 429 and resposta.status_code < 500:
+                raise RuntimeError(f"Telegram respondeu {resposta.status_code}: {resposta.text[:200]}")
+            motivo = f"status {resposta.status_code}"
 
-    if status != 200:
-        raise RuntimeError(f"Telegram respondeu {status}: {detalhe}")
-    logger.info("Mensagem enviada ao Telegram")
+        if tentativa < TENTATIVAS:
+            logger.warning("Telegram falhou (%s), tentativa %d de %d", motivo, tentativa, TENTATIVAS)
+            time.sleep(PAUSA_SEGUNDOS * tentativa)
+
+    # Com timeout, a mensagem pode ter chegado mesmo assim; só a resposta se perdeu.
+    raise RuntimeError(f"Falha ao chamar o Telegram após {TENTATIVAS} tentativas: {motivo}")
 
 
 def enviar_resumo_diario(origem: str) -> None:

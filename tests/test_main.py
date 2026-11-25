@@ -58,6 +58,23 @@ def test_erro_no_aviso_do_telegram_nao_esconde_a_falha_original(registros, monke
         main.rodar_pipeline("mock", AGORA)
 
 
+def test_resumo_nao_enviado_conta_como_falha(registros, monkeypatch):
+    def resumo_quebrado(origem):
+        raise RuntimeError("Falha ao chamar o Telegram após 3 tentativas: ReadTimeout")
+
+    avisos = []
+    monkeypatch.setattr(main.notify, "enviar_resumo_diario", resumo_quebrado)
+    monkeypatch.setattr(main.notify, "enviar_falha", lambda run_id, erro: avisos.append(erro))
+
+    with pytest.raises(RuntimeError):
+        main.rodar_pipeline("api", AGORA)
+
+    assert len(registros) == 1  # só a falha, sem um success antes
+    assert registros[0][1] == "failed"
+    assert "ReadTimeout" in registros[0][3]
+    assert len(avisos) == 1
+
+
 def test_sem_alerta_nao_chama_o_telegram(registros, monkeypatch):
     def nao_deveria_enviar(origem):
         raise AssertionError("enviou mensagem com alertar=False")

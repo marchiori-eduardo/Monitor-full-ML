@@ -5,10 +5,19 @@ sources:
   - name: raw
     schema: raw
     tables:
+      # pedidos e movimentações ficam sem freshness: um dia sem venda é normal
       - name: items
         description: Anúncios do Full (última versão de cada um).
+        config:
+          loaded_at_field: extracted_at
+          freshness:
+            warn_after: {count: 26, period: hour}
       - name: stock_snapshots
         description: Foto diária do estoque Full por inventário.
+        config:
+          loaded_at_field: extracted_at
+          freshness:
+            warn_after: {count: 26, period: hour}
       - name: stock_operations
         description: Movimentações de estoque (entradas, vendas, retiradas).
       - name: orders

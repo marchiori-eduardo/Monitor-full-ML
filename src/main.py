@@ -41,6 +41,12 @@ def rodar_pipeline(origem: str, agora: datetime, alertar: bool = True) -> None:
         # build recria os modelos e roda os testes na ordem das dependências;
         # se um teste falhar, os modelos que dependem dele não são atualizados.
         transform.rodar_dbt("build")
+        # confere se a raw recebeu dados recentes; com atraso só avisa no log
+        transform.rodar_dbt("source", "freshness")
+
+        # O resumo faz parte da execução: se não for entregue, ela conta como falha.
+        if alertar:
+            notify.enviar_resumo_diario(origem)
     except Exception as erro:
         # Registra a falha e relança: o programa precisa terminar com erro
         # para o agendador perceber que a execução não deu certo.
@@ -51,8 +57,6 @@ def rodar_pipeline(origem: str, agora: datetime, alertar: bool = True) -> None:
         raise
 
     runs.registrar_fim(run_id, "success", linhas)
-    if alertar:
-        notify.enviar_resumo_diario(origem)
 
 
 def main() -> None:

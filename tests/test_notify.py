@@ -50,12 +50,24 @@ def test_bloco_mostra_no_maximo_cinco_itens():
     assert "+3 no dashboard" in mensagem
 
 
-def test_erro_de_rede_nao_vaza_o_token(monkeypatch):
+class RespostaFalsa:
+    def __init__(self, status_code: int, text: str = "") -> None:
+        self.status_code = status_code
+        self.text = text
+
+
+@pytest.fixture
+def telegram(monkeypatch):
+    """Prepara o envio sem rede e sem esperar as pausas entre tentativas."""
+    monkeypatch.setattr(notify, "load_dotenv", lambda: None)
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "token-secreto")
+    monkeypatch.setattr(notify.time, "sleep", lambda segundos: None)
+
+
+def test_erro_de_rede_nao_vaza_o_token(telegram, monkeypatch):
     def post_quebrado(url, **kwargs):
         raise requests.ConnectionError(f"falha em {url}")
 
-    monkeypatch.setattr(notify, "load_dotenv", lambda: None)
-    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "token-secreto")
     monkeypatch.setattr(notify.requests, "post", post_quebrado)
 
     with pytest.raises(RuntimeError) as erro:
@@ -63,6 +75,51 @@ def test_erro_de_rede_nao_vaza_o_token(monkeypatch):
 
     assert "token-secreto" not in str(erro.value)
     assert erro.value.__cause__ is None
+    assert erro.value.__context__ is None
+
+
+def test_timeout_tenta_de_novo_e_envia(telegram, monkeypatch):
+    respostas = [requests.ReadTimeout(), requests.ReadTimeout(), RespostaFalsa(200)]
+
+    def post(url, **kwargs):
+        resposta = respostas.pop(0)
+        if isinstance(resposta, Exception):
+            raise resposta
+        return resposta
+
+    monkeypatch.setattr(notify.requests, "post", post)
+
+    notify.enviar_mensagem("123", "oi")
+
+    assert respostas == []  # usou as três tentativas
+
+
+def test_desiste_depois_de_tres_tentativas(telegram, monkeypatch):
+    chamadas = []
+
+    def post(url, **kwargs):
+        chamadas.append(1)
+        return RespostaFalsa(502)
+
+    monkeypatch.setattr(notify.requests, "post", post)
+
+    with pytest.raises(RuntimeError, match="3 tentativas: status 502"):
+        notify.enviar_mensagem("123", "oi")
+    assert len(chamadas) == 3
+
+
+def test_erro_do_pedido_nao_tenta_de_novo(telegram, monkeypatch):
+    chamadas = []
+
+    def post(url, **kwargs):
+        chamadas.append(1)
+        return RespostaFalsa(400, "chat not found")
+
+    monkeypatch.setattr(notify.requests, "post", post)
+
+    with pytest.raises(RuntimeError, match="400: chat not found"):
+        notify.enviar_mensagem("123", "oi")
+    assert len(chamadas) == 1
 
 
 def test_sem_token_falha_com_mensagem_clara(monkeypatch):
